@@ -807,3 +807,14 @@ html.lenis, html.lenis body { height: auto; }
 .btn-outline::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--slate); border-radius: inherit; transform: translateY(101%); transition: transform .45s var(--ease); }
 .btn-outline:hover { background: transparent; }
 .btn-outline:hover::before { transform: none; }
+
+/* Little Dreamers image + video pair */
+.media-duo { display: grid; grid-template-columns: 1.45fr 1fr; gap: 24px; align-items: stretch; margin-top: 32px; }
+.media-duo figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.media-duo figcaption { color: var(--text-soft); font-size: 15px; }
+.duo-img button { border: 0; padding: 0; border-radius: 28px; overflow: hidden; background: var(--bg-soft); flex: 1; display: block; cursor: zoom-in; }
+.duo-img img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; display: block; transition: transform .7s var(--ease); }
+.duo-img button:hover img { transform: scale(1.04); }
+.duo-video video { width: 100%; height: auto; aspect-ratio: 9 / 13; object-fit: cover; border-radius: 28px; background: #000; display: block; }
+.modal-video { width: min(100%, 320px); aspect-ratio: 9 / 13; object-fit: cover; border-radius: 20px; background: #000; display: block; margin: 0 0 24px; }
+@media (max-width: 760px) { .media-duo { grid-template-columns: 1fr; } .duo-img img { aspect-ratio: 1; } }
