@@ -223,9 +223,49 @@
       var best = 0, bestD = Infinity;
       items.forEach(function (it, i) { var d = Math.abs(it.offsetLeft - sc.offsetLeft - sc.scrollLeft); if (d < bestD) { bestD = d; best = i; } });
       $$("button", dots).forEach(function (d, j) { d.setAttribute("aria-current", j === best ? "true" : "false"); });
+      items.forEach(function (it, j) { it.classList.toggle("is-active", j === best); });
     }
     sc.addEventListener("scroll", update, { passive: true });
     update();
+
+    // Touch: follow the finger only after the swipe is clearly sideways, then settle on a card.
+    // Up/down swipes are left to the page, so scrolling down over the cards scrolls the website.
+    var sx = 0, sy = 0, startLeft = 0, axis = null, lastX = 0, lastT = 0, vel = 0;
+    function nearest(left) {
+      var best = 0, bestD = Infinity;
+      items.forEach(function (it, i) { var d = Math.abs(it.offsetLeft - sc.offsetLeft - left); if (d < bestD) { bestD = d; best = i; } });
+      return best;
+    }
+    sc.addEventListener("touchstart", function (e) {
+      var t = e.touches[0]; sx = lastX = t.clientX; sy = t.clientY; startLeft = sc.scrollLeft; axis = null; vel = 0; lastT = e.timeStamp;
+    }, { passive: true });
+    sc.addEventListener("touchmove", function (e) {
+      var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (!axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+      if (axis !== "x") return;
+      var dt = Math.max(1, e.timeStamp - lastT); vel = (t.clientX - lastX) / dt; lastX = t.clientX; lastT = e.timeStamp;
+      sc.scrollLeft = startLeft - dx;
+    }, { passive: true });
+    // one small nudge the first time the row comes into view on a phone, so people see it swipes
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting || sc.scrollWidth <= sc.clientWidth + 4) return;
+        io.disconnect();
+        setTimeout(function () {
+          if (sc.scrollLeft > 0) return;
+          sc.scrollTo({ left: 70, behavior: "smooth" });
+          setTimeout(function () { if (sc.scrollLeft <= 72) sc.scrollTo({ left: 0, behavior: "smooth" }); }, 650);
+        }, 700);
+      }, { threshold: 0.6 });
+      io.observe(sc);
+    }
+    sc.addEventListener("touchend", function () {
+      if (axis !== "x") return;
+      var i = nearest(sc.scrollLeft), cur = nearest(startLeft);
+      if (i === cur && Math.abs(vel) > 0.3) i = cur + (vel < 0 ? 1 : -1);
+      i = Math.max(0, Math.min(items.length - 1, i));
+      sc.scrollTo({ left: items[i].offsetLeft - sc.offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
+    }, { passive: true });
   });
 
   /* ---------- Tabs ---------- */
