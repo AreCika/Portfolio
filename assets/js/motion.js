@@ -129,6 +129,8 @@
       dot.style.visibility = ring.style.visibility = open ? "hidden" : "";
     };
     $$("dialog").forEach(function (d) { new MutationObserver(syncCursor).observe(d, { attributes: true, attributeFilter: ["open"] }); });
+    // a popup can already be open when the page loads (links like projects.html#kadjemput)
+    syncCursor(); window.addEventListener("load", syncCursor);
     var rx = mouse.x, ry = mouse.y;
     window.addEventListener("mousemove", function (e) {
       mouse.x = e.clientX; mouse.y = e.clientY;
