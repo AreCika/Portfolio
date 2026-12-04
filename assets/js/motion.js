@@ -59,6 +59,8 @@
 
   /* ---------- Smooth scroll (Lenis, if it loaded) ---------- */
   var lenis = null;
+  // let dialogs (project popup, lightbox, quick search) scroll on their own
+  $$("dialog").forEach(function (d) { d.setAttribute("data-lenis-prevent", ""); });
   if (window.Lenis) {
     lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, anchors: { offset: -110 } });
     window.__lenis = lenis;
@@ -119,6 +121,14 @@
     var ring = document.createElement("div"); ring.className = "cursor-ring"; ring.innerHTML = "<span></span>";
     document.body.appendChild(ring); document.body.appendChild(dot);
     root.classList.add("has-cursor");
+    // dialogs sit in the browser's top layer, above the custom cursor, so switch
+    // back to the normal cursor while any dialog is open
+    var syncCursor = function () {
+      var open = $$("dialog").some(function (d) { return d.open; });
+      root.classList.toggle("has-cursor", !open);
+      dot.style.visibility = ring.style.visibility = open ? "hidden" : "";
+    };
+    $$("dialog").forEach(function (d) { new MutationObserver(syncCursor).observe(d, { attributes: true, attributeFilter: ["open"] }); });
     var rx = mouse.x, ry = mouse.y;
     window.addEventListener("mousemove", function (e) {
       mouse.x = e.clientX; mouse.y = e.clientY;
