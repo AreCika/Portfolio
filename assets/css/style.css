@@ -740,7 +740,8 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Page transition curtain */
 .curtain { position: fixed; inset: 0; z-index: 250; background: var(--orange); pointer-events: none; transform: translateY(100%); visibility: hidden; }
-.curtain::after { content: "AMIRUL"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: clamp(40px, 9vw, 120px); letter-spacing: .1em; }
+/* spinning gears loader in the middle of the curtain while the next page loads */
+.curtain::after { content: ""; position: absolute; left: 50%; top: 50%; width: clamp(84px, 12vw, 128px); aspect-ratio: 1; transform: translate(-50%, -50%); background: url("../img/loader-gears.svg") center / contain no-repeat; }
 .curtain.enter { visibility: visible; transform: translateY(0); transition: transform .5s cubic-bezier(.76,0,.24,1); }
 .arriving .curtain { visibility: visible; transform: translateY(0); animation: curtain-out .7s .15s cubic-bezier(.76,0,.24,1) forwards; }
 @keyframes curtain-out { 99% { visibility: visible; } to { transform: translateY(-100%); visibility: hidden; } }
